@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>📚 학생 시간표 + 출석 체크</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800;900&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Noto Sans KR', sans-serif;
+  background: linear-gradient(145deg, #0f0c29, #302b63, #24243e);
+  min-height: 100vh;
+  padding: 30px 20px;
+  color: #fff;
+}
+
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* 헤더 */
+.header {
+  text-align: center;
+  margin-bottom: 40px;
+  padding: 30px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 24px;
+  border: 1px solid rgba(255,255,255,0.08);
+  backdrop-filter: blur(10px);
+}
+.header h1 {
+  font-size: 32px;
+  font-weight: 900;
+  background: linear-gradient(135deg, #f093fb, #f5576c, #4facfe);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.header p {
+  color: rgba(255,255,255,0.5);
+  font-size: 14px;
+  margin-top: 6px;
+  letter-spacing: 2px;
+}
+
+/* 입력 영역 */
+.input-section {
+  background: rgba(255,255,255,0.04);
+  border-radius: 20px;
+  padding: 24px;
+  margin-bottom: 30px;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+
+.input-section .label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.input-section .label-row label {
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.7);
+}
+.input-section .label-row .hint {
+  font-size: 11px;
+  color: rgba(255,255,255,0.3);
+}
+
+.input-section textarea {
+  width: 100%;
+  min-height: 180px;
+  padding: 16px 18px;
+  background: rgba(0,0,0,0.3);
+  border: 2px solid rgba(255,255,255,0.06);
+  border-radius: 14px;
+  color: #fff;
+  font-size: 13px;
+  font-family: 'Noto Sans KR', monospace;
+  line-height: 1.8;
+  resize: vertical;
+  transition: border-color 0.3s;
+  outline: none;
+}
+.input-section textarea:focus {
+  border-color: rgba(79, 172, 254, 0.4);
+}
+.input-section textarea::placeholder {
+  color: rgba(255,255,255,0.2);
+}
+
+.btn-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  padding: 10px 26px;
+  border: none;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn:active { transform: scale(0.97); }
+
+.btn-primary {
+  background: linear-gradient(135deg, #4facfe, #00f2fe);
+  color: #fff;
+  box-shadow: 0 4px 20px rgba(79, 172, 254, 0.3);
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 30px rgba(79, 172, 254, 0.4);
+}
+
+.btn-success {
+  background: linear-gradient(135deg, #43e97b, #38f9d7);
+  color: #1a1a2e;
+  box-shadow: 0 4px 20px rgba(67, 233, 123, 0.3);
+}
+.btn-success:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 30px rgba(67, 233, 123, 0.4);
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, #f093fb, #f5576c);
+  color: #fff;
+  box-shadow: 0 4px 20px rgba(245, 87, 108, 0.3);
+}
+.btn-danger:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 30px rgba(245, 87, 108, 0.4);
+}
+
+.btn-outline {
+  background: rgba(255,255,255,0.06);
+  color: rgba(255,255,255,0.6);
+  border: 1px solid rgba(255,255,255,0.1);
+}
+.btn-outline:hover {
+  background: rgba(255,255,255,0.12);
+  color: #fff;
+}
+
+.btn-copy {
+  background: linear-gradient(135deg, #f6d365, #fda085);
+  color: #1a1a2e;
+  box-shadow: 0 4px 20px rgba(253, 160, 133, 0.3);
+}
+.btn-copy:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 30px rgba(253, 160, 133, 0.4);
+}
+
+.btn-attendance {
+  background: linear-gradient(135deg, #a18cd1, #fbc2eb);
+  color: #1a1a2e;
+  box-shadow: 0 4px 20px rgba(161, 140, 209, 0.3);
+}
+.btn-attendance:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 30px rgba(161, 140, 209, 0.4);
+}
+
+/* ===== 결과 영역 ===== */
+.result-section {
+  margin-top: 10px;
+}
+
+/* ===== 2분할 레이아웃 ===== */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+/* 기타요일 (금,토 아닌 것) - 위쪽 전체 */
+.other-day-section {
+  grid-column: 1 / -1;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 18px;
+  padding: 18px;
+  margin-bottom: 4px;
+}
+.other-day-section .section-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #7cb3ff;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.other-day-section .section-title .day-badge {
+  background: rgba(59, 123, 250, 0.15);
+  padding: 2px 14px;
+  border-radius: 20px;
+  font-size: 11px;
+  color: #7cb3ff;
+}
+
+/* 금요일 / 토요일 구역 */
+.day-column {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 18px;
+  padding: 18px;
+}
+.day-column .section-title {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.day-column .section-title .day-badge {
+  padding: 4px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 800;
+}
+.day-column .section-title .day-badge.friday {
+  background: rgba(59, 123, 250, 0.15);
+  color: #7cb3ff;
+}
+.day-column .section-title .day-badge.saturday {
+  background: rgba(113, 221, 55, 0.12);
+  color: #71dd37;
+}
+
+/* ===== 그룹 카드 ===== */
+.group-card {
+  background: rgba(255,255,255,0.04);
+  border-radius: 18px;
+  margin-bottom: 20px;
+  border: 1px solid rgba(255,255,255,0.06);
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+.group-card:hover {
+  border-color: rgba(255,255,255,0.12);
+}
+
+.group-header {
+  padding: 14px 20px;
+  background: rgba(255,255,255,0.04);
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+.group-header:hover {
+  background: rgba(255,255,255,0.07);
+}
+
+.group-header .time-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.group-header .day-badge {
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #4facfe, #00f2fe);
+  color: #fff;
+}
+.group-header .time-badge {
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.8);
+}
+.group-header .count-badge {
+  font-size: 12px;
+  color: rgba(255,255,255,0.4);
+  background: rgba(255,255,255,0.06);
+  padding: 2px 12px;
+  border-radius: 12px;
+}
+.group-header .attendance-summary {
+  font-size: 12px;
+  padding: 4px 14px;
+  border-radius: 20px;
+  background: rgba(67, 233, 123, 0.15);
+  color: #43e97b;
+}
+.group-header .attendance-summary.absent {
+  background: rgba(245, 87, 108, 0.15);
+  color: #f5576c;
+}
+
+.group-body {
+  padding: 12px 16px 16px;
+}
+
+/* ===== 출석 통계 요약 ===== */
+.stats-bar {
+  display: flex;
+  gap: 20px;
+  padding: 12px 16px;
+  background: rgba(255,255,255,0.03);
+  border-radius: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.stats-bar .stat-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.stats-bar .stat-item .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.stats-bar .stat-item .dot.green { background: #43e97b; }
+.stats-bar .stat-item .dot.red { background: #f5576c; }
+.stats-bar .stat-item .dot.yellow { background: #feca57; }
+.stats-bar .stat-item .num {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+/* ===== 클래스 구분선 ===== */
+.class-divider {
+  background: rgba(255,255,255,0.02);
+  border-radius: 10px;
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+.class-divider:last-child { margin-bottom: 0; }
+
+.class-divider .class-header {
+  padding: 6px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(255,255,255,0.3);
+  background: rgba(255,255,255,0.02);
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.class-divider .class-header .class-count {
+  font-weight: 400;
+  color: rgba(255,255,255,0.2);
+  font-size: 10px;
+}
+
+/* ===== 학생 카드 ===== */
+.student-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.student-card {
+  display: grid;
+  grid-template-columns: 30px 1fr 70px 60px;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: rgba(0,0,0,0.2);
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.04);
+  transition: all 0.2s;
+}
+.student-card:hover {
+  border-color: rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.03);
+}
+
+.student-card .student-num {
+  font-size: 11px;
+  color: rgba(255,255,255,0.2);
+  font-weight: 700;
+  text-align: center;
+}
+
+.student-card .student-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.student-card .student-class {
+  font-size: 11px;
+  color: rgba(255,255,255,0.4);
+  text-align: center;
+}
+
+.student-card .student-status {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.status-select {
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 6px;
+  color: #fff;
+  padding: 2px 6px;
+  font-size: 10px;
+  font-family: inherit;
+  outline: none;
+  cursor: pointer;
+  width: 52px;
+}
+.status-select:focus {
+  border-color: rgba(79, 172, 254, 0.4);
+}
+.status-select option {
+  background: #1a1a2e;
+  color: #fff;
+}
+
+.status-select.present { border-color: rgba(67, 233, 123, 0.4); color: #43e97b; }
+.status-select.late { border-color: rgba(254, 202, 87, 0.4); color: #feca57; }
+.status-select.absent { border-color: rgba(245, 87, 108, 0.4); color: #f5576c; }
+
+/* ===== 토스트 ===== */
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: rgba(0,0,0,0.8);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.1);
+  padding: 14px 32px;
+  border-radius: 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  opacity: 0;
+  transition: all 0.4s ease;
+  z-index: 9999;
+  pointer-events: none;
+  text-align: center;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ===== 빈 상태 ===== */
+.empty-state {
+  text-align: center;
+  padding: 50px 20px;
+  color: rgba(255,255,255,0.2);
+}
+.empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+.empty-state p { font-size: 14px; }
+
+/* ===== 반응형 ===== */
+@media (max-width: 900px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+  .other-day-section {
+    grid-column: 1;
+  }
+}
+@media (max-width: 600px) {
+  body { padding: 16px; }
+  .header h1 { font-size: 22px; }
+  .group-header { padding: 12px 16px; flex-direction: column; align-items: flex-start; }
+  .group-body { padding: 10px 12px 16px; }
+  .btn { padding: 8px 16px; font-size: 12px; }
+  .input-section textarea { min-height: 120px; font-size: 12px; }
+  .student-card {
+    grid-template-columns: 20px 1fr 50px 50px;
+    gap: 4px;
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+  .student-card .student-name { font-size: 12px; }
+  .student-card .student-class { font-size: 10px; }
+  .status-select { width: 44px; font-size: 9px; padding: 1px 4px; }
+}
+
+/* ===== 스크롤바 ===== */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: rgba(255,255,255,0.02); border-radius: 10px; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- 헤더 -->
+  <div class="header">
+    <h1>📚 학생 시간표 + 출석 체크</h1>
+    <p>요일 · 시간별 그룹화 + 반 내림차순 정렬 + 출석 관리</p>
+  </div>
+
+  <!-- 입력 -->
+  <div class="input-section">
+    <div class="label-row">
+      <label>📝 학생 명단 입력</label>
+      <span class="hint">이름, 반, 시간 순서로 입력 (탭 또는 쉼표 구분)</span>
+    </div>
+    <textarea id="inputData" placeholder="예시:
+홍서경	중2코스업(월수금)	7/09 목 5시 ~ 6시
+염수민	중3-3 월수금	7/10 금 4시 ~ 6시
+박지석	중3-3 월수금	7/10 금 4시 ~ 6시"></textarea>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="processData()">⚡ 정리하기</button>
+      <button class="btn btn-outline" onclick="loadSample()">📋 샘플 불러오기</button>
+      <button class="btn btn-danger" onclick="clearAll()">🗑️ 초기화</button>
+      <button class="btn btn-attendance" onclick="resetAttendance()">🔄 출석 초기화</button>
+    </div>
+  </div>
+
+  <!-- 결과 -->
+  <div class="result-section" id="resultArea">
+    <div class="empty-state">
+      <div class="icon">📋</div>
+      <p>학생 명단을 입력하고 <strong>"정리하기"</strong> 버튼을 눌러주세요</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- 복사 토스트 -->
+<div class="toast" id="toast">✅ <span class="highlight">복사 완료!</span> 구글 시트에 붙여넣기 (Ctrl+V) 하세요</div>
+
+<script>
+// ============================================================
+// 출석 데이터 저장
+// ============================================================
+let attendanceData = JSON.parse(localStorage.getItem('attendanceData') || '{}');
+
+function saveAttendance() {
+  localStorage.setItem('attendanceData', JSON.stringify(attendanceData));
+}
+
+function getAttendanceKey(studentName, groupKey) {
+  return `${studentName}|${groupKey}`;
+}
+
+function getStatus(studentName, groupKey) {
+  const key = getAttendanceKey(studentName, groupKey);
+  return attendanceData[key] || 'present';
+}
+
+function setStatus(studentName, groupKey, status) {
+  const key = getAttendanceKey(studentName, groupKey);
+  attendanceData[key] = status;
+  saveAttendance();
+}
+
+// ============================================================
+// 1. 데이터 파싱
+// ============================================================
+function parseInput(text) {
+  const lines = text.split('\n').filter(line => line.trim());
+  const students = [];
+
+  for (const line of lines) {
+    let parts = line.split(/\t|,|\s{2,}/).map(s => s.trim()).filter(s => s);
+    if (parts.length < 3) continue;
+
+    const name = parts[0];
+    const classRaw = parts[1] || '';
+    const timeRaw = parts.slice(2).join(' ') || '';
+
+    students.push({ name, classRaw, timeRaw, original: line });
+  }
+
+  return students;
+}
+
+// ============================================================
+// 2. 시간 파싱 (요일, 시간대 추출)
+// ============================================================
+function parseTime(timeRaw) {
+  const days = ['월', '화', '수', '목', '금', '토', '일'];
+  let day = '';
+  let timeRange = '';
+  let date = '';
+
+  for (const d of days) {
+    if (timeRaw.includes(d)) {
+      day = d;
+      const idx = timeRaw.indexOf(d) + 1;
+      timeRange = timeRaw.substring(idx).trim();
+      break;
+    }
+  }
+
+  const dateMatch = timeRaw.match(/(\d{1,2}\/\d{1,2})\s*[월화수목금토일]/);
+  if (dateMatch) {
+    date = dateMatch[1];
+  }
+
+  timeRange = timeRange.replace(/\s*~\s*/g, '~').trim();
+  const dayShort = day.replace('요일', '');
+
+  return { day: dayShort, timeRange, full: timeRaw, date };
+}
+
+// ============================================================
+// 3. 반 이름에서 핵심 키 추출 (정렬용) - 요일 정보 포함
+// ============================================================
+function extractClassKey(classRaw) {
+  return classRaw.trim();
+}
+
+// ============================================================
+// 4. 반 정렬 함수 (중1 → 중2 → 중3) - 오름차순
+// ============================================================
+function sortClasses(classes) {
+  const gradeOrder = { '중1': 1, '중2': 2, '중3': 3, '예비중1': 0, '기타': 4 };
+
+  return classes.sort((a, b) => {
+    let gradeA = '기타', gradeB = '기타';
+    if (a.classKey.includes('중1')) gradeA = '중1';
+    else if (a.classKey.includes('중2')) gradeA = '중2';
+    else if (a.classKey.includes('중3')) gradeA = '중3';
+    else if (a.classKey.includes('예비중')) gradeA = '예비중1';
+
+    if (b.classKey.includes('중1')) gradeB = '중1';
+    else if (b.classKey.includes('중2')) gradeB = '중2';
+    else if (b.classKey.includes('중3')) gradeB = '중3';
+    else if (b.classKey.includes('예비중')) gradeB = '예비중1';
+
+    if (gradeOrder[gradeA] !== gradeOrder[gradeB]) {
+      return gradeOrder[gradeA] - gradeOrder[gradeB];
+    }
+    return a.classKey.localeCompare(b.classKey);
+  });
+}
+
+// ============================================================
+// 5. 메인 처리
+// ============================================================
+function processData() {
+  const text = document.getElementById('inputData').value;
+  if (!text.trim()) {
+    showToast('⚠️ 학생 명단을 입력해주세요!');
+    return;
+  }
+
+  const students = parseInput(text);
+  if (!students.length) {
+    showToast('⚠️ 인식된 학생이 없습니다. 형식을 확인해주세요.');
+    return;
+  }
+
+  // --- 그룹화: (요일, 시간대) 기준 ---
+  const groups = {};
+  for (const s of students) {
+    const parsed = parseTime(s.timeRaw);
+    const key = `${parsed.day}|${parsed.timeRange}`;
+    if (!groups[key]) {
+      groups[key] = {
+        day: parsed.day,
+        timeRange: parsed.timeRange,
+        fullTime: parsed.full,
+        date: parsed.date,
+        students: []
+      };
+    }
+    groups[key].students.push({
+      name: s.name,
+      classRaw: s.classRaw,
+      classKey: extractClassKey(s.classRaw),
+      original: s.original
+    });
+  }
+
+  // --- 정렬: 그룹 키 정렬 (요일 순서: 월→화→수→목→금→토→일) ---
+  const dayOrder = { '월': 0, '화': 1, '수': 2, '목': 3, '금': 4, '토': 5, '일': 6 };
+  const sortedKeys = Object.keys(groups).sort((a, b) => {
+    const da = dayOrder[groups[a].day] ?? 99;
+    const db = dayOrder[groups[b].day] ?? 99;
+    if (da !== db) return da - db;
+    return groups[a].timeRange.localeCompare(groups[b].timeRange);
+  });
+
+  // --- 각 그룹 내 학생들을 반(클래스) 기준 정렬 (중1→중2→중3 오름차순) ---
+  for (const key of sortedKeys) {
+    const g = groups[key];
+    g.students = sortClasses(g.students);
+  }
+
+  // --- 결과 렌더링 ---
+  renderResult(groups, sortedKeys);
+
+  showToast(`✅ ${students.length}명이 ${sortedKeys.length}개 그룹으로 정리됨`);
+}
+
+// ============================================================
+// 6. 결과 렌더링 (카드형 + 2분할)
+// ============================================================
+function renderResult(groups, sortedKeys) {
+  const area = document.getElementById('resultArea');
+
+  if (!sortedKeys.length) {
+    area.innerHTML = `<div class="empty-state"><div class="icon">📭</div><p>정리된 데이터가 없습니다</p></div>`;
+    return;
+  }
+
+  // ===== 요일별 분류 =====
+  const fridayGroups = [];
+  const saturdayGroups = [];
+  const otherGroups = [];
+
+  for (const key of sortedKeys) {
+    const g = groups[key];
+    if (g.day === '금') {
+      fridayGroups.push({ key, ...g });
+    } else if (g.day === '토') {
+      saturdayGroups.push({ key, ...g });
+    } else {
+      otherGroups.push({ key, ...g });
+    }
+  }
+
+  let html = '';
+
+  // 1) 기타요일 (위쪽 전체)
+  if (otherGroups.length > 0) {
+    html += `
+      <div class="other-day-section">
+        <div class="section-title">
+          📅 기타 요일
+          <span class="day-badge">${otherGroups.length}개 그룹</span>
+        </div>
+    `;
+    for (const g of otherGroups) {
+      html += renderGroupCard(g.key, g);
+    }
+    html += `</div>`;
+  }
+
+  // 2) 금요일 (왼쪽)
+  html += `
+    <div class="day-column">
+      <div class="section-title">
+        📅 금요일
+        <span class="day-badge friday">7/10 금</span>
+        <span style="font-size:11px;color:#5c6a8a;font-weight:400;">${fridayGroups.length}개 그룹</span>
+      </div>
+  `;
+  for (const g of fridayGroups) {
+    html += renderGroupCard(g.key, g);
+  }
+  html += `</div>`;
+
+  // 3) 토요일 (오른쪽)
+  html += `
+    <div class="day-column">
+      <div class="section-title">
+        📅 토요일
+        <span class="day-badge saturday">7/11 토</span>
+        <span style="font-size:11px;color:#5c6a8a;font-weight:400;">${saturdayGroups.length}개 그룹</span>
+      </div>
+  `;
+  for (const g of saturdayGroups) {
+    html += renderGroupCard(g.key, g);
+  }
+  html += `</div>`;
+
+  // 복사 버튼
+  html += `
+    <div style="grid-column:1/-1;text-align:center;margin-top:20px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn btn-copy" onclick="copyResult()">📋 복사하기 (구글시트용)</button>
+      <button class="btn btn-success" onclick="copyResultWithAttendance()">📊 출석 포함 복사</button>
+    </div>
+  `;
+
+  area.innerHTML = html;
+  window._lastResult = { groups, sortedKeys };
+}
+
+// ============================================================
+// 7. 그룹 카드 렌더링
+// ============================================================
+function renderGroupCard(key, g) {
+  const count = g.students.length;
+
+  // 출석 통계
+  let present = 0, absent = 0, late = 0;
+  for (const s of g.students) {
+    const status = getStatus(s.name, key);
+    if (status === 'present') present++;
+    else if (status === 'absent') absent++;
+    else if (status === 'late') late++;
+  }
+
+  const summaryClass = absent > 0 ? 'absent' : '';
+  const summaryText = absent > 0 ? `⚠️ ${absent}명 결석` : `✅ ${present}명 출석`;
+
+  // 날짜 표시
+  const dateLabel = g.date ? `${g.date} ${g.day}` : g.day;
+
+  let html = `
+    <div class="group-card" data-group="${key}">
+      <div class="group-header">
+        <div class="time-info">
+          <span class="day-badge">${dateLabel}</span>
+          <span class="time-badge">${g.timeRange}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <span class="count-badge">${count}명</span>
+          <span class="attendance-summary ${summaryClass}">${summaryText}</span>
+        </div>
+      </div>
+      <div class="group-body">
+  `;
+
+  // 출석 통계 바
+  html += `
+    <div class="stats-bar">
+      <div class="stat-item"><span class="dot green"></span> 출석 <span class="num">${present}</span></div>
+      <div class="stat-item"><span class="dot yellow"></span> 지각 <span class="num">${late}</span></div>
+      <div class="stat-item"><span class="dot red"></span> 결석 <span class="num">${absent}</span></div>
+    </div>
+  `;
+
+  // 반별로 그룹화 (중1→중2→중3 오름차순)
+  const classGroups = {};
+  for (const s of g.students) {
+    const ck = s.classKey;
+    if (!classGroups[ck]) classGroups[ck] = [];
+    classGroups[ck].push(s);
+  }
+  const classKeys = Object.keys(classGroups).sort((a, b) => {
+    const gradeOrder = { '중1': 1, '중2': 2, '중3': 3, '예비중1': 0, '기타': 4 };
+    let ga = '기타', gb = '기타';
+    if (a.includes('중1')) ga = '중1';
+    else if (a.includes('중2')) ga = '중2';
+    else if (a.includes('중3')) ga = '중3';
+    if (b.includes('중1')) gb = '중1';
+    else if (b.includes('중2')) gb = '중2';
+    else if (b.includes('중3')) gb = '중3';
+    if (gradeOrder[ga] !== gradeOrder[gb]) return gradeOrder[ga] - gradeOrder[gb];
+    return a.localeCompare(b);
+  });
+
+  for (const ck of classKeys) {
+    const students = classGroups[ck];
+    html += `
+      <div class="class-divider">
+        <div class="class-header">
+          <span>📌 ${ck}</span>
+          <span class="class-count">${students.length}명</span>
+        </div>
+        <div class="student-card-list">
+    `;
+
+    students.forEach((s, idx) => {
+      const status = getStatus(s.name, key);
+      const statusClass = status === 'present' ? 'present' : status === 'late' ? 'late' : 'absent';
+      html += `
+        <div class="student-card">
+          <span class="student-num">${idx + 1}</span>
+          <span class="student-name">${s.name}</span>
+          <span class="student-class">${s.classKey}</span>
+          <div class="student-status">
+            <select class="status-select ${statusClass}" onchange="updateAttendance('${s.name}', '${key}', this.value)">
+              <option value="present" ${status === 'present' ? 'selected' : ''}>출석</option>
+              <option value="late" ${status === 'late' ? 'selected' : ''}>지각</option>
+              <option value="absent" ${status === 'absent' ? 'selected' : ''}>결석</option>
+            </select>
+          </div>
+        </div>
+      `;
+    });
+
+    html += `
+        </div>
+      </div>
+    `;
+  }
+
+  html += `
+      </div>
+    </div>
+  `;
+
+  return html;
+}
+
+// ============================================================
+// 8. 출석 상태 업데이트
+// ============================================================
+function updateAttendance(name, groupKey, status) {
+  setStatus(name, groupKey, status);
+  if (window._lastResult) {
+    renderResult(window._lastResult.groups, window._lastResult.sortedKeys);
+  }
+  const label = status === 'present' ? '출석' : status === 'late' ? '지각' : '결석';
+  showToast(`✅ ${name} → ${label}으로 변경됨`);
+}
+
+// ============================================================
+// 9. 출석 초기화
+// ============================================================
+function resetAttendance() {
+  if (!window._lastResult) {
+    showToast('⚠️ 먼저 데이터를 정리해주세요!');
+    return;
+  }
+  if (!confirm('모든 학생의 출석 상태를 "출석"으로 초기화하시겠습니까?')) return;
+
+  attendanceData = {};
+  saveAttendance();
+
+  if (window._lastResult) {
+    renderResult(window._lastResult.groups, window._lastResult.sortedKeys);
+  }
+  showToast('🔄 모든 출석 상태가 초기화되었습니다');
+}
+
+// ============================================================
+// 10. 복사 기능
+// ============================================================
+function copyResult() {
+  const data = window._lastResult;
+  if (!data || !data.sortedKeys.length) {
+    showToast('⚠️ 먼저 데이터를 정리해주세요!');
+    return;
+  }
+
+  let lines = [];
+  lines.push('요일\t시간\t반\t이름');
+
+  for (const key of data.sortedKeys) {
+    const g = data.groups[key];
+    for (const s of g.students) {
+      const dateLabel = g.date ? `${g.date} ${g.day}` : g.day;
+      lines.push(`${dateLabel}\t${g.timeRange}\t${s.classKey}\t${s.name}`);
+    }
+  }
+
+  const text = lines.join('\n');
+  copyToClipboard(text);
+  showToast('✅ 복사 완료! 구글 시트에 붙여넣기 (Ctrl+V) 하세요');
+}
+
+function copyResultWithAttendance() {
+  const data = window._lastResult;
+  if (!data || !data.sortedKeys.length) {
+    showToast('⚠️ 먼저 데이터를 정리해주세요!');
+    return;
+  }
+
+  let lines = [];
+  lines.push('요일\t시간\t반\t이름\t출석상태');
+
+  for (const key of data.sortedKeys) {
+    const g = data.groups[key];
+    for (const s of g.students) {
+      const status = getStatus(s.name, key);
+      const label = status === 'present' ? '출석' : status === 'late' ? '지각' : '결석';
+      const dateLabel = g.date ? `${g.date} ${g.day}` : g.day;
+      lines.push(`${dateLabel}\t${g.timeRange}\t${s.classKey}\t${s.name}\t${label}`);
+    }
+  }
+
+  const text = lines.join('\n');
+  copyToClipboard(text);
+  showToast('✅ 출석 정보 포함 복사 완료!');
+}
+
+// ============================================================
+// 11. 클립보드 복사
+// ============================================================
+function copyToClipboard(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+
+function fallbackCopy(text) {
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  textarea.style.left = '-9999px';
+  document.body.appendChild(textarea);
+  textarea.select();
+  document.execCommand('copy');
+  document.body.removeChild(textarea);
+}
+
+// ============================================================
+// 12. 토스트
+// ============================================================
+let toastTimer = null;
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.innerHTML = msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// ============================================================
+// 13. 샘플 불러오기
+// ============================================================
+function loadSample() {
+  const sample = `홍서경	중2코스업(월수금)	7/09 목 5시 ~ 6시
+염수민	중3-3 월수금	7/10 금 4시 ~ 6시
+박지석	중3-3 월수금	7/10 금 4시 ~ 6시
+이재원	중3-2 월수금	7/10 금 4시 ~ 6시
+김예빈	중3-2 월수금	7/10 금 4시 ~ 6시
+고은빈	중3-2 월수금	7/10 금 4시 ~ 6시
+이태율	중3-2 월수금	7/10 금 4시 ~ 6시
+황지민	중3-2 월수금	7/10 금 4시 ~ 6시
+허율	중2-2 월수금	7/10 금 4시 ~ 6시
+박지호	중2-2 월수금	7/10 금 4시 ~ 6시
+오윤희	중2-2 월수금	7/10 금 4시 ~ 6시
+신유섭	중1-3 월수금	7/10 금 4시 ~ 6시
+박준영	중1-3 월수금	7/10 금 4시 ~ 6시
+손하람	중1-2 월수금	7/10 금 4시 ~ 6시
+모은찬	중1-2 월수금	7/10 금 4시 ~ 6시
+이수한	중1-2 월수금	7/10 금 4시 ~ 6시
+최한준	중1-2 월수금	7/10 금 4시 ~ 6시
+노유진	중3-3 월수금	7/10 금 6시 ~ 8시
+오연진	중3-2 월수금	7/10 금 6시 ~ 8시
+이민서	중3-2 월수금	7/10 금 6시 ~ 8시
+강다윤	중2코스업(월수금)	7/10 금 6시 ~ 8시
+박서연	중2코스업(월수금)	7/10 금 6시 ~ 8시
+우예준	중2코스업(월수금)	7/10 금 6시 ~ 8시
+고지민	중2-2 월수금	7/10 금 6시 ~ 8시
+김수환	중3-3 화목토	7/11 토 10시 ~ 12시
+강주원	중3-3 월수금	7/11 토 10시 ~ 12시
+심민지	중3-3 월수금	7/11 토 10시 ~ 12시
+서지원	중3-3 월수금	7/11 토 10시 ~ 12시
+박시윤	중2-1 화목토	7/11 토 10시 ~ 12시
+최아영	중3-3 화목토	7/11 토 12시 ~ 2시
+신현서	중3-3 월수금	7/11 토 12시 ~ 2시
+남연주	중2-3 화목토	7/11 토 12시 ~ 2시
+정유나	중2-2 월수금	7/11 토 12시 ~ 2시`;
+
+  document.getElementById('inputData').value = sample;
+  processData();
+}
+
+// ============================================================
+// 14. 초기화
+// ============================================================
+function clearAll() {
+  document.getElementById('inputData').value = '';
+  document.getElementById('resultArea').innerHTML = `
+    <div class="empty-state">
+      <div class="icon">📋</div>
+      <p>학생 명단을 입력하고 <strong>"정리하기"</strong> 버튼을 눌러주세요</p>
+    </div>
+  `;
+  window._lastResult = null;
+  showToast('🗑️ 초기화됨');
+}
+
+// ============================================================
+// 15. 단축키
+// ============================================================
+document.getElementById('inputData').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+    e.preventDefault();
+    processData();
+  }
+});
+
+// ============================================================
+// 16. 자동 실행
+// ============================================================
+window.onload = function() {
+  loadSample();
+};
+</script>
+
+</body>
+</html>
